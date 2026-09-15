@@ -139,8 +139,8 @@ ASCII_SPACE_VALUE        equ 0x20
   sub  rax,r8
   ; !rbx & 0x80808080800808080
   not  rbx
-  mov  r8 ,0x8080808080808080
-  and  rbx,r8
+  mov  r9 ,0x8080808080808080
+  and  rbx,r9
   ; rax = rax & rbx
   and  rax,rbx
 ;
