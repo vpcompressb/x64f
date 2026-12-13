@@ -1,3 +1,5 @@
+ bits 64 
+
   global x64f
   extern LoadLibraryA
   extern GetProcAddress
@@ -122,9 +124,10 @@ ASCII_SPACE_VALUE        equ 0x20
 ;
 ; Re: Alan Mycroft (https://www.azillionmonkeys.com/qed/asmexample.html).
 ;
-; HASZERO32(a  ) = (a - 0x01010101) & (~a & 0x80808080)
-; HASBYTE32(a,b) = HASZERO(a ^ (0x01010101 * b))
+;   HASZERO32(a  ) = (a - 0x01010101) & (~a & 0x80808080)
+;   HASBYTE32(a,b) = HASZERO(a ^ (0x01010101 * b))
 ;
+; TODO BUG: Consider escaped quotation marks (i.e., `\"`).
   ; Load an 8-byte pack of bytes.
   mov  rdx,[rsi]
   ; Make each copy of ASCII_QUOTE_VALUE into 0x00.
@@ -132,7 +135,6 @@ ASCII_SPACE_VALUE        equ 0x20
   mov  r8 ,ASCII_QUOTE_VALUE_MASK64
   xor  rax,r8
   ; Then check which bytes are 0x00.
-  ; This part is split into two subparts to suggest ILP of the subparts.
   mov  rbx,rax
   ; rax - 0x0101010101010101
   mov  r8 ,0x0101010101010101
@@ -173,8 +175,17 @@ ASCII_SPACE_VALUE        equ 0x20
   add  rsi,rcx
 ;
 ; At this point, rsi should now be a pointer to the source file path.
+; CreateFileA ignores trailing whitespace.
 ;
-  
+  push 0              ; hTemplateFile
+  push 0x80           ; dwdFlagsAndAttributes
+  push 3              ; dwCreationDisposition
+  mov  r9 ,0          ; lpSecurityAttributes
+  mov  r8 ,0          ; dwSharedMode
+  mov  rdx,0xC0000000 ; dwDesiredAccess
+  mov  rcx,rsi        ; lpFileName
+  call [rel WIN32_CreateFileA]
+  ; rax : return value
 ;------------------------------------------------------------------------------;
 
   add rsp,40 
